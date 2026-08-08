@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7fbfe">
+  <title>Gestão | Gestão de estoque</title>
+  <style>
+    :root {
+      --ink: #172536;
+      --muted: #687b8d;
+      --soft: #eef6fc;
+      --line: #d8e5ef;
+      --paper: #f7fbfe;
+      --surface: #ffffff;
+      --green: #236b9f;
+      --green-dark: #164e7a;
+      --blue: #2d7fb3;
+      --amber: #af691c;
+      --red: #a43c38;
+      --shadow: 0 16px 34px rgba(27, 72, 106, 0.08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; background: var(--paper); }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    button { cursor: pointer; }
+
+    .app-shell { min-height: 100vh; display: flex; }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      width: 252px;
+      min-width: 252px;
+      min-height: 100vh;
+      padding: 24px 16px 18px;
+      flex-direction: column;
+      background: #18344d;
+      color: #f3f8fd;
+    }
+
+    .brand { padding: 2px 12px 28px; }
+
+    .brand-mark {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      background: #236b9f;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand h2 { margin: 0; font-size: 17px; letter-spacing: 0; }
+    .brand p { margin: 5px 0 0; color: #b8ccdc; font-size: 12px; }
+
+    .nav-label {
+      padding: 0 12px 8px;
+      color: #8fabbe;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .primary-nav { display: grid; gap: 5px; }
+
+    .nav-button {
+      display: flex;
+      min-height: 42px;
+      width: 100%;
+      padding: 0 12px;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: #c6d7e4;
+      text-align: left;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .nav-button:hover { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .nav-button.is-active { border-color: rgba(163, 210, 240, 0.3); background: #24587d; color: #fff; }
+    .nav-glyph { width: 20px; color: #91c3df; font-size: 11px; font-weight: 800; text-align: center; }
+    .nav-button.is-active .nav-glyph { color: #c2e5f7; }
+
+    .sidebar-rule { height: 1px; margin: 24px 12px 18px; background: rgba(255, 255, 255, 0.13); }
+
+    .sidebar-footer { display: grid; margin-top: auto; gap: 12px; }
+    .sidebar-credit { margin-top: 2px; color: #8fabbe; font-size: 11px; text-align: center; }
+    .sidebar-credit span { color: #ffb3b3; }
+
+    .local-note {
+      padding: 12px;
+      border: 1px solid rgba(167, 210, 236, 0.22);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #b8ccdc;
+      font-size: 11px;
+    }
+
+    .local-note strong { display: block; margin-bottom: 3px; color: #e9f5fc; font-size: 12px; }
+
+    .export-button {
+      display: inline-flex;
+      min-height: 42px;
+      padding: 0 12px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #5ba2d0;
+      border-radius: 7px;
+      background: #2479b0;
+      color: #fff;
+      font-weight: 750;
+    }
+
+    .export-button:hover { background: #338bc0; }
+
+    .sidebar-tool-button {
+      display: inline-flex;
+      min-height: 42px;
+      padding: 0 12px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(167, 210, 236, 0.38);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #e9f5fc;
+      font-weight: 750;
+    }
+
+    .sidebar-tool-button:hover { border-color: rgba(167, 210, 236, 0.7); background: rgba(255, 255, 255, 0.1); }
+
+    .main-shell { min-width: 0; flex: 1; }
+
+    .topbar {
+      display: flex;
+      min-height: 74px;
+      padding: 15px clamp(18px, 4vw, 48px);
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 251, 254, 0.96);
+    }
+
+    .topbar-title { min-width: 0; }
+    .topbar-title .eyebrow { margin-bottom: 3px; }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase; }
+    .topbar h1 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.15; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    .connection-status {
+      display: inline-flex;
+      min-height: 34px;
+      padding: 0 10px;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .connection-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .connection-status.is-offline .connection-dot { background: var(--amber); }
+
+    .mobile-menu-button { display: none; }
+
+    .content { width: min(1440px, 100%); margin: 0 auto; padding: 30px clamp(18px, 4vw, 48px) 48px; }
+
+    .view-heading { display: flex; margin-bottom: 24px; align-items: end; justify-content: space-between; gap: 18px; }
+    .view-heading h2 { margin: 0; font-size: 24px; line-height: 1.15; }
+    .view-heading p { max-width: 680px; margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .heading-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 9px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 40px;
+      padding: 0 13px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .button:hover { border-color: #adc4d4; background: #f1f7fb; }
+    .button-primary { border-color: var(--green); background: var(--green); color: #fff; }
+    .button-primary:hover { border-color: var(--green-dark); background: var(--green-dark); }
+    .button-danger { border-color: #e6c5c2; color: var(--red); }
+
+    .metric-grid { display: grid; margin-bottom: 22px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+
+    .metric-card {
+      min-height: 116px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 8px 20px rgba(29, 72, 103, 0.035);
+    }
+
+    .metric-label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+    .metric-value { margin-top: 13px; color: var(--ink); font-size: 25px; font-weight: 800; letter-spacing: 0; line-height: 1; }
+    .metric-detail { margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .metric-card.metric-green { border-top: 3px solid var(--green); }
+    .metric-card.metric-blue { border-top: 3px solid var(--blue); }
+    .metric-card.metric-amber { border-top: 3px solid var(--amber); }
+    .metric-card.metric-red { border-top: 3px solid var(--red); }
+
+    .layout-grid { display: grid; grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.5fr); gap: 18px; align-items: start; }
+    .panel { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+    .panel + .panel { margin-top: 18px; }
+    .panel-heading { display: flex; margin-bottom: 17px; align-items: start; justify-content: space-between; gap: 15px; }
+    .panel-heading h3 { margin: 0; font-size: 16px; }
+    .panel-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-grid .field-full { grid-column: 1 / -1; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: #384d60; font-size: 12px; font-weight: 750; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 11px;
+      border: 1px solid #c9d9e5;
+      border-radius: 6px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(35, 107, 159, 0.13); }
+    .field-help { color: var(--muted); font-size: 11px; }
+    .form-actions { display: flex; margin-top: 17px; flex-wrap: wrap; align-items: center; justify-content: end; gap: 9px; }
+
+    .check-field { display: flex; min-height: 40px; padding: 9px 11px; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 6px; background: #f8fbfe; }
+    .check-field input { width: 16px; height: 16px; accent-color: var(--green); }
+    .check-field label { margin: 0; color: var(--ink); font-size: 12px; font-weight: 750; }
+
+    .table-toolbar { display: flex; margin-bottom: 14px; align-items: center; justify-content: space-between; gap: 10px; }
+    .table-toolbar h3 { margin: 0; font-size: 16px; }
+    .search-field { position: relative; width: min(250px, 100%); }
+    .search-field input { width: 100%; min-height: 37px; padding: 7px 10px 7px 31px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font-size: 12px; outline: none; }
+    .search-field input:focus { border-color: var(--green); }
+    .search-icon { position: absolute; top: 9px; left: 11px; color: var(--muted); font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { padding: 10px 9px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: 0.06em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 12px 9px; border-bottom: 1px solid #edf3f7; color: #33495b; vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #fbfdfc; }
+    .text-right { text-align: right; }
+    .muted { color: var(--muted); }
+    .strong { color: var(--ink); font-weight: 800; }
+    .subline { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .badge { display: inline-flex; min-height: 23px; padding: 0 7px; align-items: center; border-radius: 999px; background: var(--soft); color: #526b7c; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .badge-green { background: #e4f4eb; color: #1e714f; }
+    .badge-amber { background: #fbefd9; color: #8d5419; }
+    .badge-red { background: #fae8e6; color: #963b37; }
+    .badge-blue { background: #e7f1f8; color: #245c80; }
+
+    .empty-state { padding: 35px 18px; border: 1px dashed #c9d9e5; border-radius: 7px; background: #fbfdff; color: var(--muted); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 14px; }
+    .empty-state p { margin: 0; font-size: 12px; }
+
+    .notice { display: flex; margin-bottom: 18px; padding: 12px 14px; align-items: start; gap: 10px; border: 1px solid #c8dceb; border-radius: 7px; background: #f0f7fc; color: #3b5f78; font-size: 12px; }
+    .notice strong { display: block; margin-bottom: 2px; color: #24567a; }
+    .notice p { margin: 0; }
+    .notice-icon { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; background: #cfe5f4; color: #236b9f; font-size: 12px; font-weight: 850; line-height: 22px; text-align: center; }
+
+    .file-drop { display: grid; min-height: 170px; padding: 25px; place-items: center; border: 1px dashed #b8cede; border-radius: 7px; background: #f8fbfe; text-align: center; }
+    .file-drop input { max-width: 100%; font-size: 12px; }
+    .file-drop strong { display: block; margin-bottom: 6px; font-size: 15px; }
+    .file-drop p { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+    .import-result { margin-top: 14px; color: var(--muted); font-size: 12px; }
+
+    .low-stock-row td { background: #fffaf1; }
+    .low-stock-row:hover td { background: #fff8e9; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .table-action { min-height: 29px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 750; }
+    .table-action:hover { border-color: #adc4d4; background: #f1f7fb; }
+    .table-action-danger { border-color: #e7c6c3; color: var(--red); }
+    .table-action-danger:hover { border-color: #d99b96; background: #fff5f3; }
+    .reset-panel { margin-top: 18px; }
+    .reset-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .reset-actions + .field-help { display: block; margin-top: 11px; }
+    .kpi-list { display: grid; gap: 10px; }
+    .kpi-line { display: flex; padding-bottom: 10px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #edf3f7; font-size: 12px; }
+    .kpi-line:last-child { padding-bottom: 0; border-bottom: 0; }
+    .kpi-line span:first-child { color: var(--muted); }
+    .kpi-line strong { color: var(--ink); }
+
+    .toast-region { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; width: min(360px, calc(100vw - 40px)); gap: 9px; }
+    .toast { padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 7px; background: #fff; box-shadow: 0 14px 30px rgba(25, 43, 35, 0.15); color: var(--ink); font-size: 12px; }
+    .toast.is-error { border-left-color: var(--red); }
+    .toast.is-warning { border-left-color: var(--amber); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 1050px) {
+      .sidebar { width: 220px; min-width: 220px; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell { display: block; }
+      .sidebar { position: fixed; inset: 0 auto 0 0; display: none; width: min(290px, 86vw); min-width: 0; min-height: 100vh; box-shadow: 12px 0 30px rgba(10, 30, 21, 0.2); }
+      body.nav-open .sidebar { display: flex; }
+      .topbar { min-height: 68px; padding: 12px 16px; }
+      .topbar p, .connection-status { display: none; }
+      .mobile-menu-button { display: inline-flex; min-height: 38px; min-width: 38px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font-size: 18px; }
+      .topbar-actions { order: -1; }
+      .content { padding: 22px 16px 34px; }
+      .view-heading { display: block; }
+      .heading-actions { margin-top: 14px; justify-content: start; }
+      .metric-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .metric-card { min-height: 105px; padding: 13px; }
+      .metric-value { margin-top: 11px; font-size: 19px; }
+      .metric-detail { margin-top: 7px; font-size: 11px; }
+      .panel { padding: 15px; }
+      .form-grid { grid-template-columns: 1fr; gap: 12px; }
+      .form-grid .field-full { grid-column: auto; }
+      .table-toolbar { display: block; }
+      .search-field { width: 100%; margin-top: 11px; }
+      th, td { padding-right: 7px; padding-left: 7px; }
+    }
+
+    @media (max-width: 420px) {
+      .metric-grid { grid-template-columns: 1fr; }
+      .heading-actions .button { width: 100%; }
+      .form-actions .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <h2>Gestão</h2>
+        <p>Controle local de estoque</p>
+      </div>
+      <div class="nav-label">Operacao</div>
+      <nav class="primary-nav" aria-label="Navegacao principal">
+        <button class="nav-button" type="button" data-view="vendas"><span class="nav-glyph" aria-hidden="true">V</span><span>Vendas</span></button>
+        <button class="nav-button" type="button" data-view="entradas"><span class="nav-glyph" aria-hidden="true">E</span><span>Entradas</span></button>
+        <button class="nav-button" type="button" data-view="gestao"><span class="nav-glyph" aria-hidden="true">G</span><span>Gestao</span></button>
+        <button class="nav-button" type="button" data-view="importar"><span class="nav-glyph" aria-hidden="true">I</span><span>Importar</span></button>
+      </nav>
+      <div class="sidebar-rule"></div>
+      <div class="nav-label">Cadastro</div>
+      <nav class="primary-nav" aria-label="Cadastro">
+        <button class="nav-button" type="button" data-view="adicionar-item"><span class="nav-glyph" aria-hidden="true">+</span><span>Adicionar item</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="local-note"><strong>Dados locais</strong>O estado fica neste navegador. Gere um backup ao finalizar o expediente.</div>
+        <button class="sidebar-tool-button" type="button" data-view="importar"><span aria-hidden="true">↺</span><span>Resetar sistema</span></button>
+        <button class="sidebar-tool-button" type="button" data-action="export-notes"><span aria-hidden="true">▤</span><span>Exportar</span></button>
+        <button class="export-button" type="button" data-action="export"><span aria-hidden="true">↓</span><span>Backup</span></button>
+        <footer class="sidebar-credit">Feito com carinho por Leo <span aria-hidden="true">❤️</span></footer>
+      </div>
+    </aside>
+    <section class="main-shell">
+      <header class="topbar">
+        <button class="mobile-menu-button" type="button" data-action="toggle-menu" aria-label="Abrir menu">≡</button>
+        <div class="topbar-title">
+          <div class="eyebrow">Controle de expediente</div>
+          <h1 id="topbar-title">Vendas</h1>
+          <p id="topbar-description">Registre saidas sem perder o controle do saldo.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="connection-status" id="connection-status"><span class="connection-dot" aria-hidden="true"></span><span id="connection-label">Modo local</span></div>
+        </div>
+      </header>
+      <main class="content" id="view-root"></main>
+    </section>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script>
+    const STORAGE_KEY = 'gesttaa_estoque_state_v1';
+    const INVALID_FILE_MESSAGE = 'Arquivo inválido ou incompatível com este sistema.';
+    const IMPORT_CONFIRM_MESSAGE = 'A importação substituirá os dados atuais. Deseja continuar?';
+    const AREA_ORDER = ['vendas', 'entradas', 'gestao', 'importar', 'adicionar-item'];
+    const VIEW_META = {
+      vendas: { title: 'Vendas', description: 'Registre saídas sem perder o controle do saldo.', heading: 'Saídas do estoque', lead: 'Registre vendas com preço, horário e observação para manter o histórico completo.' },
+      entradas: { title: 'Entradas', description: 'Abasteça o estoque e acompanhe as compras.', heading: 'Reposição de estoque', lead: 'Registre compras de produtos cadastrados ou adicione um novo item.' },
+      gestao: { title: 'Gestão', description: 'Leia o estoque físico e os números financeiros separados.', heading: 'Visão geral', lead: 'Acompanhe compras, vendas, saldo físico e valores estimados em um só lugar.' },
+      importar: { title: 'Importar', description: 'Restaure um backup gerado pelo próprio sistema.', heading: 'Backup e restauração', lead: 'Importe um arquivo de dados local para continuar o trabalho neste navegador.' },
+      'adicionar-item': { title: 'Adicionar item', description: 'Cadastre um produto antes de movimentá-lo.', heading: 'Novo produto', lead: 'Crie o cadastro e defina se a quantidade inicial já fazia parte do estoque.' }
+    };
+
+    let state = loadState();
+    let activeView = state.configuracoes.ultimaArea;
+    let editingProductId = null;
+
+    function isObject(value) {
+      return value !== null && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function toNumber(value, fallback) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function toNonNegativeNumber(value, fallback) {
+      return Math.max(0, toNumber(value, fallback));
+    }
+
+    function parseNonNegative(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+    }
+
+    function createId(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function normalizeState(input) {
+      const source = isObject(input) ? input : {};
+      const products = Array.isArray(source.produtos) ? source.produtos.map(function(product) {
+        return {
+          id: String(product.id || createId('prod')),
+          nome: String(product.nome || '').trim(),
+          categoria: String(product.categoria || '').trim(),
+          unidade: String(product.unidade || 'Unidade').trim(),
+          quantidade: toNonNegativeNumber(product.quantidade, 0),
+          estoqueMinimo: toNonNegativeNumber(product.estoqueMinimo, 0),
+          valorCompra: toNonNegativeNumber(product.valorCompra, 0),
+          valorVenda: toNonNegativeNumber(product.valorVenda, 0),
+          jaEmEstoque: Boolean(product.jaEmEstoque),
+          criadoEm: String(product.criadoEm || new Date().toISOString())
+        };
+      }).filter(function(product) { return product.nome; }) : [];
+      const productIds = new Set(products.map(function(product) { return product.id; }));
+      const productNames = new Map(products.map(function(product) { return [product.id, product.nome]; }));
+      const entries = Array.isArray(source.entradas) ? source.entradas.map(function(entry) {
+        return {
+          id: String(entry.id || createId('ent')),
+          produtoId: String(entry.produtoId || ''),
+          produtoNome: String(entry.produtoNome || productNames.get(String(entry.produtoId || '')) || 'Produto removido'),
+          quantidade: toNonNegativeNumber(entry.quantidade, 0),
+          valorCompra: toNonNegativeNumber(entry.valorCompra, 0),
+          data: String(entry.data || ''),
+          hora: String(entry.hora || ''),
+          observacao: String(entry.observacao || ''),
+          contabilizar: entry.contabilizar !== false,
+          origem: String(entry.origem || 'entrada')
+        };
+      }).filter(function(entry) { return entry.produtoId && entry.quantidade > 0; }) : [];
+      const sales = Array.isArray(source.vendas) ? source.vendas.map(function(sale) {
+        return {
+          id: String(sale.id || createId('ven')),
+          produtoId: String(sale.produtoId || ''),
+          produtoNome: String(sale.produtoNome || productNames.get(String(sale.produtoId || '')) || 'Produto removido'),
+          quantidade: toNonNegativeNumber(sale.quantidade, 0),
+          valorVenda: toNonNegativeNumber(sale.valorVenda, 0),
+          data: String(sale.data || ''),
+          hora: String(sale.hora || ''),
+          observacao: String(sale.observacao || '')
+        };
+      }).filter(function(sale) { return sale.produtoId && sale.quantidade > 0; }) : [];
+      const movementSource = Array.isArray(source.movimentacoes) ? source.movimentacoes : [];
+      const configuracoes = isObject(source.configuracoes) ? source.configuracoes : {};
+      const ultimaArea = AREA_ORDER.includes(configuracoes.ultimaArea) ? configuracoes.ultimaArea : 'vendas';
+      return {
+        version: 1,
+        produtos: products,
+        entradas: entries,
+        vendas: sales,
+        movimentacoes: movementSource,
+        configuracoes: { ultimaArea: ultimaArea }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return normalizeState(raw ? JSON.parse(raw) : {});
+      } catch (error) {
+        return normalizeState({});
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (error) {
+        showToast('Não foi possível salvar os dados neste navegador.', 'error');
+        return false;
+      }
+    }
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(toNumber(value, 0));
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(toNumber(value, 0));
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const parts = String(value).split('-');
+      return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : value;
+    }
+
+    function todayValue() {
+      const date = new Date();
+      const offset = date.getTimezoneOffset() * 60000;
+      return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+    }
+
+    function timeValue() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function(character) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+      });
+    }
+
+    function getProduct(productId) {
+      return state.produtos.find(function(product) { return product.id === productId; });
+    }
+
+    function getLastPurchase(productId) {
+      const entries = state.entradas.filter(function(entry) { return entry.produtoId === productId; }).sort(function(a, b) {
+        return (String(b.data) + String(b.hora)).localeCompare(String(a.data) + String(a.hora));
+      });
+      return entries.length ? entries[0].valorCompra : 0;
+    }
+
+    function sum(items, getter) {
+      return items.reduce(function(total, item) { return total + toNumber(getter(item), 0); }, 0);
+    }
+
+    function getMetrics() {
+      const totalComprado = sum(state.entradas.filter(function(entry) { return entry.contabilizar; }), function(entry) { return entry.quantidade * entry.valorCompra; });
+      const totalVendido = sum(state.vendas, function(sale) { return sale.quantidade * sale.valorVenda; });
+      const estoqueAtual = sum(state.produtos, function(product) { return product.quantidade; });
+      const valorEstoqueCusto = sum(state.produtos, function(product) { return product.quantidade * product.valorCompra; });
+      const valorEstoqueVenda = sum(state.produtos, function(product) { return product.quantidade * product.valorVenda; });
+      const produtosBaixos = state.produtos.filter(function(product) { return product.quantidade <= product.estoqueMinimo; });
+      return {
+        totalComprado: totalComprado,
+        totalVendido: totalVendido,
+        estoqueAtual: estoqueAtual,
+        valorEstoqueCusto: valorEstoqueCusto,
+        valorEstoqueVenda: valorEstoqueVenda,
+        produtosBaixos: produtosBaixos,
+        produtosVendidos: new Set(state.vendas.map(function(sale) { return sale.produtoId; })).size,
+        quantidadeVendida: sum(state.vendas, function(sale) { return sale.quantidade; })
+      };
+    }
+
+    function metricCard(label, value, detail, tone) {
+      return '<article class="metric-card metric-' + tone + '"><div class="metric-label">' + label + '</div><div class="metric-value">' + value + '</div><div class="metric-detail">' + detail + '</div></article>';
+    }
+
+    function emptyState(title, message) {
+      return '<div class="empty-state"><strong>' + title + '</strong><p>' + message + '</p></div>';
+    }
+
+    function productOptions(selectedId, allowEmpty) {
+      const first = allowEmpty ? '<option value="">Selecione um produto</option>' : '';
+      return first + state.produtos.map(function(product) {
+        const selected = product.id === selectedId ? ' selected' : '';
+        return '<option value="' + escapeHtml(product.id) + '"' + selected + '>' + escapeHtml(product.nome) + ' · ' + formatNumber(product.quantidade) + ' ' + escapeHtml(product.unidade) + '</option>';
+      }).join('');
+    }
+
+    function commonNotice() {
+      return '<div class="notice"><div class="notice-icon" aria-hidden="true">i</div><div><strong>Armazenamento local</strong><p>Os dados ficam neste navegador. Exporte um backup para transferir ou recuperar o estoque.</p></div></div>';
+    }
+
+    function renderSales() {
+      const metrics = getMetrics();
+      const rows = state.vendas.slice().sort(function(a, b) { return (String(b.data) + String(b.hora)).localeCompare(String(a.data) + String(a.hora)); }).map(function(sale) {
+        const product = getProduct(sale.produtoId);
+        const productName = product ? product.nome : sale.produtoNome || 'Produto removido';
+        return '<tr data-filter-row="' + escapeHtml((productName + ' ' + sale.observacao).toLowerCase()) + '"><td><span class="strong">' + escapeHtml(productName) + '</span><span class="subline">' + escapeHtml(sale.observacao || 'Sem observação') + '</span></td><td>' + formatNumber(sale.quantidade) + '</td><td>' + formatCurrency(sale.valorVenda) + '</td><td class="strong">' + formatCurrency(sale.quantidade * sale.valorVenda) + '</td><td>' + formatDate(sale.data) + '<span class="subline">' + escapeHtml(sale.hora || '—') + '</span></td></tr>';
+      }).join('');
+      return '<div class="view-heading"><div><h2>' + VIEW_META.vendas.heading + '</h2><p>' + VIEW_META.vendas.lead + '</p></div></div>' +
+        '<div class="metric-grid">' + metricCard('Estoque disponível', formatNumber(metrics.estoqueAtual), state.produtos.length + ' produto(s) cadastrado(s)', 'green') + metricCard('Produtos vendidos', formatNumber(metrics.produtosVendidos), 'com movimentação registrada', 'blue') + metricCard('Quantidade vendida', formatNumber(metrics.quantidadeVendida), 'unidades em saídas', 'amber') + metricCard('Total vendido', formatCurrency(metrics.totalVendido), 'faturamento registrado', 'red') + '</div>' +
+        '<div class="layout-grid"><section class="panel"><div class="panel-heading"><div><h3>Registrar venda</h3><p>O saldo é atualizado ao confirmar.</p></div></div>' + (state.produtos.length ? '<form id="sale-form"><div class="form-grid"><div class="field field-full"><label for="sale-product">Produto</label><select id="sale-product" name="produtoId" required><option value="">Selecione um produto</option>' + productOptions('', false) + '</select></div><div class="field"><label for="sale-quantity">Quantidade</label><input id="sale-quantity" name="quantidade" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="sale-price">Valor de venda unitário</label><input id="sale-price" name="valorVenda" type="number" min="0" step="0.01" required></div><div class="field"><label for="sale-date">Data</label><input id="sale-date" name="data" type="date" value="' + todayValue() + '" required></div><div class="field"><label for="sale-time">Horário</label><input id="sale-time" name="hora" type="time" value="' + timeValue() + '" required></div><div class="field field-full"><label for="sale-note">Observação <span class="muted">(opcional)</span></label><textarea id="sale-note" name="observacao" maxlength="300" placeholder="Ex.: venda balcão"></textarea></div></div><div class="form-actions"><button class="button button-primary" type="submit">Confirmar venda</button></div></form>' : emptyState('Nenhum produto cadastrado', 'Adicione um item antes de registrar uma venda.')) + '</section><section class="panel"><div class="table-toolbar"><div><h3>Histórico de vendas</h3></div><label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">Buscar vendas</span><input type="search" data-table-filter="sales" placeholder="Buscar produto ou observação"></label></div>' + (rows ? '<div class="table-wrap"><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Unitário</th><th>Total</th><th>Quando</th></tr></thead><tbody data-filter-group="sales">' + rows + '</tbody></table></div>' : emptyState('Nenhuma venda registrada', 'As saídas confirmadas aparecerão aqui.')) + '</section></div>';
+    }
+
+    function renderEntries() {
+      const entriesValue = sum(state.entradas, function(entry) { return entry.quantidade; });
+      const rows = state.entradas.slice().sort(function(a, b) { return (String(b.data) + String(b.hora)).localeCompare(String(a.data) + String(a.hora)); }).map(function(entry) {
+        const product = getProduct(entry.produtoId);
+        const productName = product ? product.nome : entry.produtoNome || 'Produto removido';
+        const type = entry.contabilizar ? '<span class="badge badge-green">Compra</span>' : '<span class="badge badge-blue">Já em estoque</span>';
+        return '<tr data-filter-row="' + escapeHtml((productName + ' ' + entry.observacao).toLowerCase()) + '"><td><span class="strong">' + escapeHtml(productName) + '</span><span class="subline">' + type + '</span></td><td>' + formatNumber(entry.quantidade) + '</td><td>' + formatCurrency(entry.valorCompra) + '</td><td class="strong">' + (entry.contabilizar ? formatCurrency(entry.quantidade * entry.valorCompra) : formatCurrency(0)) + '</td><td>' + formatDate(entry.data) + '<span class="subline">' + escapeHtml(entry.hora || '—') + '</span></td><td>' + escapeHtml(entry.observacao || '—') + '</td></tr>';
+      }).join('');
+      return '<div class="view-heading"><div><h2>' + VIEW_META.entradas.heading + '</h2><p>' + VIEW_META.entradas.lead + '</p></div><div class="heading-actions"><button class="button button-primary" type="button" data-view="adicionar-item"><span aria-hidden="true">+</span> Adicionar novo item</button></div></div>' +
+        '<div class="metric-grid">' + metricCard('Itens em entradas', formatNumber(entriesValue), 'quantidade movimentada', 'green') + metricCard('Registros', formatNumber(state.entradas.length), 'entradas no histórico', 'blue') + metricCard('Compras contabilizadas', formatCurrency(getMetrics().totalComprado), 'sem estoque pré-existente', 'amber') + metricCard('Produtos cadastrados', formatNumber(state.produtos.length), 'prontos para movimentar', 'red') + '</div>' +
+        '<div class="layout-grid"><section class="panel"><div class="panel-heading"><div><h3>Registrar entrada</h3><p>Use o último custo como ponto de partida.</p></div></div>' + (state.produtos.length ? '<form id="entry-form"><div class="form-grid"><div class="field field-full"><label for="entry-product">Produto</label><select id="entry-product" name="produtoId" required><option value="">Selecione um produto</option>' + productOptions('', false) + '</select></div><div class="field"><label for="entry-quantity">Quantidade</label><input id="entry-quantity" name="quantidade" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="entry-price">Valor unitário de compra</label><input id="entry-price" name="valorCompra" type="number" min="0" step="0.01" required></div><div class="field"><label for="entry-date">Data</label><input id="entry-date" name="data" type="date" value="' + todayValue() + '" required></div><div class="field"><label for="entry-time">Horário</label><input id="entry-time" name="hora" type="time" value="' + timeValue() + '" required></div><div class="field field-full"><label for="entry-note">Observação <span class="muted">(opcional)</span></label><textarea id="entry-note" name="observacao" maxlength="300" placeholder="Ex.: reposição semanal"></textarea></div></div><div class="form-actions"><button class="button button-primary" type="submit">Confirmar entrada</button></div></form>' : emptyState('Nenhum produto cadastrado', 'Use Adicionar novo item para formar o catálogo.')) + '</section><section class="panel"><div class="table-toolbar"><div><h3>Histórico de entradas</h3></div><label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">Buscar entradas</span><input type="search" data-table-filter="entries" placeholder="Buscar produto ou observação"></label></div>' + (rows ? '<div class="table-wrap"><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Unitário</th><th>Total compra</th><th>Quando</th><th>Observação</th></tr></thead><tbody data-filter-group="entries">' + rows + '</tbody></table></div>' : emptyState('Nenhuma entrada registrada', 'Cadastros e reposições aparecerão aqui.')) + '</section></div>';
+    }
+
+    function renderAddItem() {
+      const editingProduct = editingProductId ? getProduct(editingProductId) : null;
+      const units = ['Unidade', 'Caixa', 'Pacote', 'Kg', 'L', 'Metro'];
+      const unitOptions = units.map(function(unit) { return '<option value="' + escapeHtml(unit) + '"' + (editingProduct && editingProduct.unidade === unit ? ' selected' : '') + '>' + escapeHtml(unit) + '</option>'; }).join('');
+      const name = editingProduct ? editingProduct.nome : '';
+      const category = editingProduct ? editingProduct.categoria : '';
+      const quantity = editingProduct ? editingProduct.quantidade : 0;
+      const minimum = editingProduct ? editingProduct.estoqueMinimo : 0;
+      const purchase = editingProduct ? editingProduct.valorCompra : 0;
+      const sale = editingProduct ? editingProduct.valorVenda : 0;
+      const editMode = Boolean(editingProduct);
+      const quantityLabel = editMode ? 'Quantidade atual' : 'Quantidade inicial';
+      const quantityName = editMode ? 'quantidade' : 'quantidadeInicial';
+      const existingChecked = editMode && editingProduct.jaEmEstoque ? ' checked' : '';
+      const existingDisabled = editMode ? ' disabled' : '';
+      const quantityHelp = editMode ? '<span class="field-help">Correção manual do saldo; não cria compra ou venda.</span>' : '';
+      const existingHelp = editMode ? 'Regra contábil definida no cadastro inicial.' : 'A quantidade inicial entra no saldo, mas não vira compra contabilizada.';
+      return `<div class="view-heading"><div><h2>${editMode ? 'Editar produto' : VIEW_META['adicionar-item'].heading}</h2><p>${editMode ? 'Atualize os dados do cadastro sem criar uma movimentação financeira.' : VIEW_META['adicionar-item'].lead}</p></div></div>${commonNotice()}<section class="panel"><div class="panel-heading"><div><h3>Dados do produto</h3><p>O custo e o preço ficam salvos como números para os cálculos.</p></div></div><form id="product-form" data-editing-product-id="${editMode ? escapeHtml(editingProduct.id) : ''}"><div class="form-grid"><div class="field field-full"><label for="product-name">Nome do produto</label><input id="product-name" name="nome" maxlength="120" required value="${escapeHtml(name)}" placeholder="Ex.: Coca-Cola 2L"></div><div class="field"><label for="product-category">Categoria</label><input id="product-category" name="categoria" maxlength="80" required value="${escapeHtml(category)}" placeholder="Ex.: Bebidas"></div><div class="field"><label for="product-unit">Unidade de medida</label><select id="product-unit" name="unidade" required>${unitOptions}</select></div><div class="field"><label for="product-initial">${quantityLabel}</label><input id="product-initial" name="${quantityName}" type="number" min="0" step="0.01" value="${escapeHtml(quantity.toFixed(2))}" required>${quantityHelp}</div><div class="field"><label for="product-minimum">Estoque mínimo</label><input id="product-minimum" name="estoqueMinimo" type="number" min="0" step="0.01" value="${escapeHtml(minimum.toFixed(2))}" required></div><div class="field"><label for="product-buy">Valor unitário de compra</label><input id="product-buy" name="valorCompra" type="number" min="0" step="0.01" value="${escapeHtml(purchase.toFixed(2))}" required></div><div class="field"><label for="product-sell">Valor de venda</label><input id="product-sell" name="valorVenda" type="number" min="0" step="0.01" value="${escapeHtml(sale.toFixed(2))}" required></div><div class="field field-full"><div class="check-field"><input id="product-existing" name="jaEmEstoque" type="checkbox"${existingChecked}${existingDisabled}><label for="product-existing">Já em estoque</label><span class="field-help">${existingHelp}</span></div></div></div><div class="form-actions"><button class="button" type="button" data-view="${editMode ? 'gestao' : 'entradas'}">Cancelar</button><button class="button button-primary" type="submit">${editMode ? 'Salvar alterações' : 'Cadastrar produto'}</button></div></form></section>`;
+    }
+
+    function renderManagement() {
+      const metrics = getMetrics();
+      const rows = state.produtos.map(function(product) {
+        const low = product.quantidade <= product.estoqueMinimo;
+        return '<tr class="' + (low ? 'low-stock-row' : '') + '" data-filter-row="' + escapeHtml((product.nome + ' ' + product.categoria).toLowerCase()) + '"><td><span class="strong">' + escapeHtml(product.nome) + '</span><span class="subline">' + escapeHtml(product.categoria) + ' · ' + escapeHtml(product.unidade) + '</span></td><td>' + formatNumber(product.quantidade) + '</td><td>' + formatNumber(product.estoqueMinimo) + '</td><td>' + formatCurrency(product.valorCompra) + '</td><td>' + formatCurrency(product.quantidade * product.valorCompra) + '</td><td>' + formatCurrency(product.quantidade * product.valorVenda) + '</td><td>' + (low ? '<span class="badge badge-amber">Estoque baixo</span>' : '<span class="badge badge-green">Normal</span>') + '</td><td><div class="row-actions"><button class="table-action" type="button" data-action="edit-product" data-product-id="' + escapeHtml(product.id) + '">Editar</button><button class="table-action table-action-danger" type="button" data-action="delete-product" data-product-id="' + escapeHtml(product.id) + '">Apagar</button></div></td></tr>';
+      }).join('');
+      return '<div class="view-heading"><div><h2>' + VIEW_META.gestao.heading + '</h2><p>' + VIEW_META.gestao.lead + '</p></div></div>' +
+        '<div class="metric-grid">' + metricCard('Total comprado', formatCurrency(metrics.totalComprado), 'entradas contabilizadas', 'amber') + metricCard('Total vendido', formatCurrency(metrics.totalVendido), 'saídas registradas', 'green') + metricCard('Estoque a custo', formatCurrency(metrics.valorEstoqueCusto), formatNumber(metrics.estoqueAtual) + ' unidades em saldo', 'blue') + metricCard('Estoque a venda', formatCurrency(metrics.valorEstoqueVenda), 'potencial pelo preço atual', 'red') + '</div>' +
+        '<div class="layout-grid"><section class="panel"><div class="panel-heading"><div><h3>Resumo operacional</h3><p>A diferença bruta não substitui o lucro contábil real.</p></div></div><div class="kpi-list"><div class="kpi-line"><span>Produtos cadastrados</span><strong>' + formatNumber(state.produtos.length) + '</strong></div><div class="kpi-line"><span>Quantidade atual em estoque</span><strong>' + formatNumber(metrics.estoqueAtual) + '</strong></div><div class="kpi-line"><span>Quantidade de entradas</span><strong>' + formatNumber(state.entradas.length) + '</strong></div><div class="kpi-line"><span>Quantidade de vendas</span><strong>' + formatNumber(state.vendas.length) + '</strong></div><div class="kpi-line"><span>Resultado bruto</span><strong>' + formatCurrency(metrics.totalVendido - metrics.totalComprado) + '</strong></div></div></section><section class="panel"><div class="table-toolbar"><div><h3>Posição por produto</h3></div><label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">Buscar produtos</span><input type="search" data-table-filter="management" placeholder="Buscar produto ou categoria"></label></div>' + (rows ? '<div class="table-wrap"><table><thead><tr><th>Produto</th><th>Atual</th><th>Mínimo</th><th>Valor unitário de compra</th><th>Valor a custo</th><th>Valor a venda</th><th>Status</th><th>Ações</th></tr></thead><tbody data-filter-group="management">' + rows + '</tbody></table></div>' : emptyState('Nenhum produto cadastrado', 'A posição por produto aparecerá depois do primeiro cadastro.')) + '</section></div>';
+    }
+
+    function renderImport() {
+      return '<div class="view-heading"><div><h2>' + VIEW_META.importar.heading + '</h2><p>' + VIEW_META.importar.lead + '</p></div><div class="heading-actions"><button class="button" type="button" data-action="export"><span aria-hidden="true">↓</span> Backup</button><button class="button button-primary" type="button" data-action="export-notes"><span aria-hidden="true">▤</span> Exportar</button></div></div>' + commonNotice() + '<div class="layout-grid"><section class="panel"><div class="panel-heading"><div><h3>Selecionar arquivo</h3><p>Apenas arquivos `.txt` gerados por este sistema.</p></div></div><div class="file-drop"><div><strong>Escolha um backup local</strong><p>A importação valida a versão antes de trocar os dados atuais.</p><input id="import-file" type="file" accept=".txt,text/plain"></div></div><div class="import-result" id="import-result" aria-live="polite">Nenhum arquivo selecionado.</div></section><section class="panel"><div class="panel-heading"><div><h3>Formato do backup</h3><p>O arquivo contém o estado completo para continuidade.</p></div></div><div class="kpi-list"><div class="kpi-line"><span>Identificador</span><strong>ESTOQUE_SYSTEM_V1</strong></div><div class="kpi-line"><span>Produtos atuais</span><strong>' + formatNumber(state.produtos.length) + '</strong></div><div class="kpi-line"><span>Entradas atuais</span><strong>' + formatNumber(state.entradas.length) + '</strong></div><div class="kpi-line"><span>Vendas atuais</span><strong>' + formatNumber(state.vendas.length) + '</strong></div></div></section></div><section class="panel reset-panel"><div class="panel-heading"><div><h3>Resetar sistema</h3><p>Escolha entre limpar somente o histórico financeiro ou apagar todo o cadastro.</p></div></div><div class="reset-actions"><button class="button button-danger" type="button" data-action="reset-transactions">Limpar compras e vendas</button><button class="button button-danger" type="button" data-action="reset-all">Resetar todo o sistema</button></div><p class="field-help">A limpeza de compras e vendas mantém os produtos e os saldos atuais. O reset completo remove produtos, entradas, vendas e movimentações.</p></section>';
+    }
+
+    function renderView() {
+      if (activeView === 'entradas') return renderEntries();
+      if (activeView === 'gestao') return renderManagement();
+      if (activeView === 'importar') return renderImport();
+      if (activeView === 'adicionar-item') return renderAddItem();
+      return renderSales();
+    }
+
+    function updateTopbar() {
+      const meta = editingProductId && activeView === 'adicionar-item' ? { title: 'Editar produto', description: 'Atualize os dados do cadastro sem criar uma movimentação financeira.' } : (VIEW_META[activeView] || VIEW_META.vendas);
+      document.getElementById('topbar-title').textContent = meta.title;
+      document.getElementById('topbar-description').textContent = meta.description;
+      document.querySelectorAll('[data-view]').forEach(function(button) {
+        button.classList.toggle('is-active', button.dataset.view === activeView);
+      });
+    }
+
+    function renderApp() {
+      document.getElementById('view-root').innerHTML = renderView();
+      updateTopbar();
+      updateConnectionStatus();
+      document.body.classList.remove('nav-open');
+      bindDefaultValues();
+    }
+
+    function setActiveView(view, preserveEditing) {
+      if (!AREA_ORDER.includes(view)) view = 'vendas';
+      if (!preserveEditing) editingProductId = null;
+      activeView = view;
+      state.configuracoes.ultimaArea = view;
+      saveState();
+      renderApp();
+    }
+
+    function showToast(message, type) {
+      const region = document.getElementById('toast-region');
+      if (!region) return;
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (type ? ' is-' + type : '');
+      toast.textContent = message;
+      region.appendChild(toast);
+      window.setTimeout(function() { toast.remove(); }, 4200);
+    }
+
+    function updateConnectionStatus() {
+      const status = document.getElementById('connection-status');
+      const label = document.getElementById('connection-label');
+      const offline = !navigator.onLine;
+      status.classList.toggle('is-offline', offline);
+      label.textContent = offline ? 'Offline local' : 'Modo local';
+    }
+
+    function bindDefaultValues() {
+      const entryProduct = document.getElementById('entry-product');
+      const saleProduct = document.getElementById('sale-product');
+      if (entryProduct && entryProduct.value) updateEntryPrice(entryProduct.value);
+      if (saleProduct && saleProduct.value) updateSalePrice(saleProduct.value);
+    }
+
+    function updateEntryPrice(productId) {
+      const input = document.getElementById('entry-price');
+      if (!input) return;
+      const product = getProduct(productId);
+      input.value = product ? getLastPurchase(productId).toFixed(2) : '0.00';
+    }
+
+    function updateSalePrice(productId) {
+      const input = document.getElementById('sale-price');
+      if (!input) return;
+      const product = getProduct(productId);
+      input.value = product ? product.valorVenda.toFixed(2) : '0.00';
+    }
+
+    function formDataObject(form) {
+      const data = new FormData(form);
+      const result = {};
+      data.forEach(function(value, key) { result[key] = value; });
+      return result;
+    }
+
+    function handleProductForm(form) {
+      const data = formDataObject(form);
+      const nome = String(data.nome || '').trim();
+      const categoria = String(data.categoria || '').trim();
+      const unidade = String(data.unidade || '').trim();
+      const quantidadeInicial = parseNonNegative(editingProductId ? data.quantidade : data.quantidadeInicial);
+      const estoqueMinimo = parseNonNegative(data.estoqueMinimo);
+      const valorCompra = parseNonNegative(data.valorCompra);
+      const valorVenda = parseNonNegative(data.valorVenda);
+      if (!nome || !categoria || !unidade || quantidadeInicial === null || estoqueMinimo === null || valorCompra === null || valorVenda === null) {
+        showToast('Preencha os campos do produto com valores válidos.', 'error');
+        return;
+      }
+      if (state.produtos.some(function(product) { return product.id !== editingProductId && product.nome.toLocaleLowerCase('pt-BR') === nome.toLocaleLowerCase('pt-BR'); })) {
+        showToast('Já existe um produto com este nome.', 'error');
+        return;
+      }
+      if (editingProductId) {
+        const product = getProduct(editingProductId);
+        if (!product) {
+          editingProductId = null;
+          setActiveView('gestao');
+          showToast('Produto não encontrado.', 'error');
+          return;
+        }
+        product.nome = nome;
+        product.categoria = categoria;
+        product.unidade = unidade;
+        product.quantidade = quantidadeInicial;
+        product.estoqueMinimo = estoqueMinimo;
+        product.valorCompra = valorCompra;
+        product.valorVenda = valorVenda;
+        editingProductId = null;
+        saveState();
+        setActiveView('gestao');
+        showToast('Produto atualizado com sucesso.');
+        return;
+      }
+      const jaEmEstoque = data.jaEmEstoque === 'on';
+      const product = { id: createId('prod'), nome: nome, categoria: categoria, unidade: unidade, quantidade: quantidadeInicial, estoqueMinimo: estoqueMinimo, valorCompra: valorCompra, valorVenda: valorVenda, jaEmEstoque: jaEmEstoque, criadoEm: new Date().toISOString() };
+      state.produtos.push(product);
+      if (quantidadeInicial > 0) {
+        const entry = { id: createId('ent'), produtoId: product.id, produtoNome: product.nome, quantidade: quantidadeInicial, valorCompra: valorCompra, data: todayValue(), hora: timeValue(), observacao: jaEmEstoque ? 'Estoque inicial pré-existente' : 'Cadastro inicial', contabilizar: !jaEmEstoque, origem: 'cadastro' };
+        state.entradas.push(entry);
+        state.movimentacoes.push({ id: entry.id, tipo: 'entrada', origem: entry.origem, produtoId: product.id, produtoNome: product.nome, quantidade: quantidadeInicial, contabilizar: !jaEmEstoque, data: entry.data, hora: entry.hora });
+      }
+      saveState();
+      setActiveView('entradas');
+      showToast(jaEmEstoque ? 'Produto cadastrado com estoque inicial não contabilizado.' : 'Produto cadastrado e entrada inicial registrada.');
+    }
+
+    function handleEntryForm(form) {
+      const data = formDataObject(form);
+      const product = getProduct(String(data.produtoId || ''));
+      const quantidade = toNumber(data.quantidade, -1);
+      const valorCompra = toNumber(data.valorCompra, -1);
+      if (!product || quantidade <= 0 || valorCompra < 0 || !data.data || !data.hora) {
+        showToast('Informe produto, quantidade, custo, data e horário válidos.', 'error');
+        return;
+      }
+      product.quantidade += quantidade;
+      product.valorCompra = valorCompra;
+      const entry = { id: createId('ent'), produtoId: product.id, produtoNome: product.nome, quantidade: quantidade, valorCompra: valorCompra, data: String(data.data), hora: String(data.hora), observacao: String(data.observacao || '').trim(), contabilizar: true, origem: 'entrada' };
+      state.entradas.push(entry);
+      state.movimentacoes.push({ id: entry.id, tipo: 'entrada', origem: entry.origem, produtoId: product.id, produtoNome: product.nome, quantidade: quantidade, contabilizar: true, data: entry.data, hora: entry.hora });
+      saveState();
+      renderApp();
+      showToast('Entrada registrada e estoque atualizado.');
+    }
+
+    function handleSaleForm(form) {
+      const data = formDataObject(form);
+      const product = getProduct(String(data.produtoId || ''));
+      const quantidade = toNumber(data.quantidade, -1);
+      const valorVenda = toNumber(data.valorVenda, -1);
+      if (!product || quantidade <= 0 || valorVenda < 0 || !data.data || !data.hora) {
+        showToast('Informe produto, quantidade, preço, data e horário válidos.', 'error');
+        return;
+      }
+      if (quantidade > product.quantidade) {
+        showToast('A quantidade vendida não pode ser maior que o estoque disponível.', 'error');
+        return;
+      }
+      product.quantidade -= quantidade;
+      const sale = { id: createId('ven'), produtoId: product.id, produtoNome: product.nome, quantidade: quantidade, valorVenda: valorVenda, data: String(data.data), hora: String(data.hora), observacao: String(data.observacao || '').trim() };
+      state.vendas.push(sale);
+      state.movimentacoes.push({ id: sale.id, tipo: 'venda', produtoId: product.id, produtoNome: product.nome, quantidade: quantidade, valorVenda: valorVenda, data: sale.data, hora: sale.hora });
+      saveState();
+      renderApp();
+      showToast('Venda registrada e estoque atualizado.');
+    }
+
+    function beginEditProduct(productId) {
+      if (!getProduct(productId)) {
+        showToast('Produto não encontrado.', 'error');
+        return;
+      }
+      editingProductId = productId;
+      setActiveView('adicionar-item', true);
+    }
+
+    function deleteProduct(productId) {
+      const product = getProduct(productId);
+      if (!product) {
+        showToast('Produto não encontrado.', 'error');
+        return;
+      }
+      const relatedEntries = state.entradas.filter(function(entry) { return entry.produtoId === productId; }).length;
+      const relatedSales = state.vendas.filter(function(sale) { return sale.produtoId === productId; }).length;
+      const historyMessage = relatedEntries || relatedSales ? ' Os registros de entradas e vendas relacionados permanecerão no histórico com o nome do produto.' : '';
+      if (!window.confirm('Remover o produto "' + product.nome + '" do catálogo e do estoque atual?' + historyMessage + ' Esta ação não pode ser desfeita.')) return;
+      state.produtos = state.produtos.filter(function(item) { return item.id !== productId; });
+      state.entradas.forEach(function(entry) { if (entry.produtoId === productId && !entry.produtoNome) entry.produtoNome = product.nome; });
+      state.vendas.forEach(function(sale) { if (sale.produtoId === productId && !sale.produtoNome) sale.produtoNome = product.nome; });
+      state.movimentacoes.forEach(function(movement) { if (movement.produtoId === productId && !movement.produtoNome) movement.produtoNome = product.nome; });
+      editingProductId = null;
+      activeView = 'gestao';
+      state.configuracoes.ultimaArea = 'gestao';
+      saveState();
+      renderApp();
+      showToast('Produto removido do catálogo e do estoque. Histórico mantido.');
+    }
+
+    function encodeBase64Utf8(value) {
+      const bytes = new TextEncoder().encode(value);
+      let binary = '';
+      bytes.forEach(function(byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    }
+
+    function decodeBase64Utf8(value) {
+      const binary = atob(value);
+      const bytes = Uint8Array.from(binary, function(character) { return character.charCodeAt(0); });
+      return new TextDecoder().decode(bytes);
+    }
+
+    function getHistoryProductName(record) {
+      const product = getProduct(record.produtoId);
+      return product ? product.nome : record.produtoNome || 'Produto removido';
+    }
+
+    function formatRecordDateTime(record) {
+      return formatDate(record.data) + (record.hora ? ' ' + record.hora : '');
+    }
+
+    function buildBackupText() {
+      const envelope = { schema: 'ESTOQUE_SYSTEM_V1', version: 1, data: state };
+      return 'ESTOQUE_SYSTEM_V1\nFORMAT|BASE64_JSON_UTF8\n[DATA]\n' + encodeBase64Utf8(JSON.stringify(envelope)) + '\n[FIM]\n';
+    }
+
+    function buildNotesText() {
+      const metrics = getMetrics();
+      const lines = [
+        'GESTÃO - NOTAS DO ESTOQUE',
+        'Gerado em: ' + formatDate(todayValue()) + ' ' + timeValue(),
+        '',
+        'RESUMO DOS SALDOS E VENDAS',
+        'Produtos cadastrados: ' + formatNumber(state.produtos.length),
+        'Quantidade atual em estoque: ' + formatNumber(metrics.estoqueAtual),
+        'Valor do estoque pelo custo: ' + formatCurrency(metrics.valorEstoqueCusto),
+        'Valor potencial pelo preço de venda: ' + formatCurrency(metrics.valorEstoqueVenda),
+        'Total de compras contabilizadas: ' + formatCurrency(metrics.totalComprado),
+        'Total de vendas: ' + formatCurrency(metrics.totalVendido),
+        'Resultado bruto (vendas - compras): ' + formatCurrency(metrics.totalVendido - metrics.totalComprado),
+        'Quantidade de entradas: ' + formatNumber(state.entradas.length),
+        'Quantidade de saídas: ' + formatNumber(state.vendas.length),
+        '',
+        'SALDOS ATUAIS POR PRODUTO'
+      ];
+      if (state.produtos.length) {
+        state.produtos.slice().sort(function(a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); }).forEach(function(product) {
+          lines.push('- ' + product.nome + ' | Saldo: ' + formatNumber(product.quantidade) + ' ' + product.unidade + ' | Mínimo: ' + formatNumber(product.estoqueMinimo) + ' | Compra: ' + formatCurrency(product.valorCompra) + ' | Venda: ' + formatCurrency(product.valorVenda));
+        });
+      } else {
+        lines.push('Nenhum produto cadastrado.');
+      }
+      lines.push('', 'ENTRADAS E COMPRAS');
+      if (state.entradas.length) {
+        state.entradas.slice().sort(function(a, b) { return (String(a.data) + String(a.hora)).localeCompare(String(b.data) + String(b.hora)); }).forEach(function(entry) {
+          const total = entry.contabilizar ? entry.quantidade * entry.valorCompra : 0;
+          const status = entry.contabilizar ? 'Compra contabilizada' : 'Já em estoque, não contabilizada';
+          lines.push('- ' + formatRecordDateTime(entry) + ' | ' + getHistoryProductName(entry) + ' | Quantidade: ' + formatNumber(entry.quantidade) + ' | Valor unitário de compra: ' + formatCurrency(entry.valorCompra) + ' | Total: ' + formatCurrency(total) + ' | ' + status + ' | ' + (entry.observacao || 'Sem observação'));
+        });
+      } else {
+        lines.push('Nenhuma entrada registrada.');
+      }
+      lines.push('', 'SAÍDAS E VENDAS');
+      if (state.vendas.length) {
+        state.vendas.slice().sort(function(a, b) { return (String(a.data) + String(a.hora)).localeCompare(String(b.data) + String(b.hora)); }).forEach(function(sale) {
+          lines.push('- ' + formatRecordDateTime(sale) + ' | ' + getHistoryProductName(sale) + ' | Quantidade: ' + formatNumber(sale.quantidade) + ' | Valor de venda unitário: ' + formatCurrency(sale.valorVenda) + ' | Total: ' + formatCurrency(sale.quantidade * sale.valorVenda) + ' | ' + (sale.observacao || 'Sem observação'));
+        });
+      } else {
+        lines.push('Nenhuma saída ou venda registrada.');
+      }
+      return lines.join('\n') + '\n';
+    }
+
+    function downloadTextFile(content, filename, message) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast(message);
+    }
+
+    function exportData() {
+      downloadTextFile(buildBackupText(), 'estoque-backup-' + todayValue().replace(/-/g, '') + '.txt', 'Backup exportado com o estado completo do estoque.');
+    }
+
+    function exportNotes() {
+      downloadTextFile(buildNotesText(), 'estoque-notas-' + todayValue().replace(/-/g, '') + '.txt', 'Notas exportadas em formato legível.');
+    }
+
+    function resetTransactions() {
+      if (!window.confirm('Limpar todas as entradas, vendas e movimentações? Os produtos e os saldos atuais serão mantidos. Esta ação não pode ser desfeita.')) return;
+      state.entradas = [];
+      state.vendas = [];
+      state.movimentacoes = [];
+      saveState();
+      renderApp();
+      showToast('Compras e vendas resetadas. Produtos e saldos atuais foram mantidos.');
+    }
+
+    function resetAllSystem() {
+      if (!window.confirm('Apagar todos os produtos, entradas, vendas e movimentações do sistema? Esta ação não pode ser desfeita.')) return;
+      state = normalizeState({ configuracoes: { ultimaArea: 'importar' } });
+      editingProductId = null;
+      activeView = 'importar';
+      saveState();
+      renderApp();
+      showToast('Todo o sistema foi resetado.');
+    }
+
+    function validateImportedState(candidate) {
+      if (!isObject(candidate) || !Array.isArray(candidate.produtos) || !Array.isArray(candidate.entradas) || !Array.isArray(candidate.vendas)) return null;
+      const productIds = new Set();
+      for (const product of candidate.produtos) {
+        if (!isObject(product) || !product.id || productIds.has(String(product.id)) || !String(product.nome || '').trim()) return null;
+        if (toNumber(product.quantidade, -1) < 0 || toNumber(product.estoqueMinimo, -1) < 0 || toNumber(product.valorCompra, -1) < 0 || toNumber(product.valorVenda, -1) < 0) return null;
+        productIds.add(String(product.id));
+      }
+      const entryIds = new Set();
+      for (const entry of candidate.entradas) {
+        if (!isObject(entry) || !entry.id || entryIds.has(String(entry.id)) || (!productIds.has(String(entry.produtoId)) && !String(entry.produtoNome || '').trim()) || toNumber(entry.quantidade, -1) <= 0 || toNumber(entry.valorCompra, -1) < 0) return null;
+        entryIds.add(String(entry.id));
+      }
+      const saleIds = new Set();
+      for (const sale of candidate.vendas) {
+        if (!isObject(sale) || !sale.id || saleIds.has(String(sale.id)) || (!productIds.has(String(sale.produtoId)) && !String(sale.produtoNome || '').trim()) || toNumber(sale.quantidade, -1) <= 0 || toNumber(sale.valorVenda, -1) < 0) return null;
+        saleIds.add(String(sale.id));
+      }
+      return normalizeState(candidate);
+    }
+
+    function parseBackupText(text) {
+      try {
+        const lines = String(text || '').replace(/\r/g, '').split('\n');
+        if (lines[0] !== 'ESTOQUE_SYSTEM_V1' || lines[1] !== 'FORMAT|BASE64_JSON_UTF8') return null;
+        const dataIndex = lines.indexOf('[DATA]');
+        const endIndex = lines.indexOf('[FIM]');
+        if (dataIndex < 0 || endIndex <= dataIndex + 1) return null;
+        const envelope = JSON.parse(decodeBase64Utf8(lines.slice(dataIndex + 1, endIndex).join('')));
+        if (!isObject(envelope) || envelope.schema !== 'ESTOQUE_SYSTEM_V1' || envelope.version !== 1) return null;
+        return validateImportedState(envelope.data);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function handleImportFile(file) {
+      const result = document.getElementById('import-result');
+      if (!file) {
+        result.textContent = 'Nenhum arquivo selecionado.';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function() {
+        const imported = parseBackupText(reader.result);
+        if (!imported) {
+          result.textContent = INVALID_FILE_MESSAGE;
+          showToast(INVALID_FILE_MESSAGE, 'error');
+          return;
+        }
+        if (!window.confirm(IMPORT_CONFIRM_MESSAGE)) {
+          result.textContent = 'Importação cancelada. Os dados atuais foram mantidos.';
+          return;
+        }
+        state = imported;
+        activeView = state.configuracoes.ultimaArea;
+        saveState();
+        renderApp();
+        showToast('Importação concluída. O estoque foi restaurado.');
+      };
+      reader.onerror = function() {
+        result.textContent = INVALID_FILE_MESSAGE;
+        showToast(INVALID_FILE_MESSAGE, 'error');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function applyTableFilter(input) {
+      const group = input.dataset.tableFilter;
+      const term = input.value.trim().toLocaleLowerCase('pt-BR');
+      const rows = document.querySelectorAll('[data-filter-group="' + group + '"] [data-filter-row]');
+      rows.forEach(function(row) { row.hidden = term && !row.dataset.filterRow.includes(term); });
+    }
+
+    document.addEventListener('click', function(event) {
+      const viewButton = event.target.closest('[data-view]');
+      if (viewButton) {
+        setActiveView(viewButton.dataset.view);
+        return;
+      }
+      const actionButton = event.target.closest('[data-action]');
+      if (!actionButton) return;
+      if (actionButton.dataset.action === 'edit-product') {
+        beginEditProduct(actionButton.dataset.productId);
+        return;
+      }
+      if (actionButton.dataset.action === 'delete-product') {
+        deleteProduct(actionButton.dataset.productId);
+        return;
+      }
+      if (actionButton.dataset.action === 'export') exportData();
+      if (actionButton.dataset.action === 'export-notes') exportNotes();
+      if (actionButton.dataset.action === 'reset-transactions') resetTransactions();
+      if (actionButton.dataset.action === 'reset-all') resetAllSystem();
+      if (actionButton.dataset.action === 'toggle-menu') document.body.classList.toggle('nav-open');
+    });
+
+    document.addEventListener('submit', function(event) {
+      if (event.target.id === 'product-form') { event.preventDefault(); handleProductForm(event.target); }
+      if (event.target.id === 'entry-form') { event.preventDefault(); handleEntryForm(event.target); }
+      if (event.target.id === 'sale-form') { event.preventDefault(); handleSaleForm(event.target); }
+    });
+
+    document.addEventListener('change', function(event) {
+      if (event.target.id === 'entry-product') updateEntryPrice(event.target.value);
+      if (event.target.id === 'sale-product') updateSalePrice(event.target.value);
+      if (event.target.id === 'import-file') handleImportFile(event.target.files[0]);
+    });
+
+    document.addEventListener('input', function(event) {
+      if (event.target.matches('[data-table-filter]')) applyTableFilter(event.target);
+    });
+
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+    renderApp();
+  </script>
+</body>
+</html>
